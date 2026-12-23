@@ -8,6 +8,7 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import com.dp.utils.LoginInterceptor;
+import com.dp.utils.RefreshTokenInterceptor;
 
 @Configuration 
 public class MvcConfig implements WebMvcConfigurer{
@@ -17,15 +18,20 @@ public class MvcConfig implements WebMvcConfigurer{
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(new LoginInterceptor(stringRedisTemplate))
+        // 登录拦截器
+        registry.addInterceptor(new LoginInterceptor())
         .excludePathPatterns(
             "/user/code", 
             "/user/login", 
             "/blog/hot", 
             "/shop/**", 
+            "/shop-type/**", 
             "/upload/**", 
             "/voucher/**"
-        );
+        ).order(1);
+
+        // token刷新的拦截器
+        registry.addInterceptor(new RefreshTokenInterceptor(stringRedisTemplate)).addPathPatterns("/**").order(0);
     }
 
 }
